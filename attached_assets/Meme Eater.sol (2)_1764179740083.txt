@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: MIT
+// Compatible with OpenZeppelin Contracts ^5.5.0
+pragma solidity ^0.8.27;
+
+import {ERC20Upgradeable} from "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";
+import {ERC20BridgeableUpgradeable} from "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/draft-ERC20BridgeableUpgradeable.sol";
+import {ERC20BurnableUpgradeable} from "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20BurnableUpgradeable.sol";
+import {ERC20PermitUpgradeable} from "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUpgradeable.sol";
+import {Initializable} from "@openzeppelin/contracts/proxy/utils/Initializable.sol";
+import {OwnableUpgradeable} from "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+
+/// @custom:security-contact memeeater@collector.org
+contract MemeEater is Initializable, ERC20Upgradeable, ERC20BridgeableUpgradeable, ERC20BurnableUpgradeable, OwnableUpgradeable, ERC20PermitUpgradeable {
+    /// @custom:storage-location erc7201:memeeater.MemeEater
+    struct MemeEaterStorage {
+        address tokenBridge;
+    }
+
+    // keccak256(abi.encode(uint256(keccak256("memeeater.MemeEater")) - 1)) & ~bytes32(uint256(0xff))
+    bytes32 private constant MEMEEATER_STORAGE_LOCATION = 0xb653dab6048664fa33890a0f59be7812d25ea8dbd92f3d57dfe210a29458bc00;
+
+    error Unauthorized();
+
+    /// @custom:oz-upgrades-unsafe-allow constructor
+    constructor() {
+        _disableInitializers();
+    }
+
+    function initialize(address tokenBridge_, address recipient, address initialOwner)
+        public
+        initializer
+    {
+        __ERC20_init("Meme Eater", "MEAT ");
+        __ERC20Bridgeable_init();
+        __ERC20Burnable_init();
+        __Ownable_init(initialOwner);
+        __ERC20Permit_init("Meme Eater");
+
+        require(tokenBridge_ != address(0), "Invalid tokenBridge_ address");
+        MemeEaterStorage storage $ = _getMemeEaterStorage();
+        $.tokenBridge = tokenBridge_;
+        if (block.chainid == 14) {
+            _mint(recipient, 1000000 * 10 ** decimals());
+        }
+    }
+
+    function _checkTokenBridge(address caller) internal view override {
+        MemeEaterStorage storage $ = _getMemeEaterStorage();
+        if (caller != $.tokenBridge) revert Unauthorized();
+    }
+
+    function _getMemeEaterStorage()
+        private
+        pure
+        returns (MemeEaterStorage storage $)
+    {
+        assembly { $.slot := MEMEEATER_STORAGE_LOCATION }
+    }
+
+    function mint(address to, uint256 amount) public onlyOwner {
+        _mint(to, amount);
+    }
+}
