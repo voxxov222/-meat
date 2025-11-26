@@ -3,28 +3,61 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/app-sidebar";
+import { WalletConnector } from "@/components/wallet-connector";
 import NotFound from "@/pages/not-found";
+import Dashboard from "@/pages/dashboard";
+import TokenManager from "@/pages/token";
+import NFTGallery from "@/pages/nfts";
+import LiquidityPools from "@/pages/liquidity";
+import MemeWrapper from "@/pages/wrapper";
+import CrossChainBridge from "@/pages/bridge";
+import FarmingDashboard from "@/pages/farming";
+import AdminPanel from "@/pages/admin";
+import Documentation from "@/pages/docs";
 
 function Router() {
   return (
     <Switch>
-      {/* Add pages below */}
-      {/* <Route path="/" component={Home}/> */}
-      {/* Fallback to 404 */}
+      <Route path="/" component={Dashboard} />
+      <Route path="/token" component={TokenManager} />
+      <Route path="/nfts" component={NFTGallery} />
+      <Route path="/liquidity" component={LiquidityPools} />
+      <Route path="/wrapper" component={MemeWrapper} />
+      <Route path="/bridge" component={CrossChainBridge} />
+      <Route path="/farming" component={FarmingDashboard} />
+      <Route path="/admin" component={AdminPanel} />
+      <Route path="/docs" component={Documentation} />
       <Route component={NotFound} />
     </Switch>
   );
 }
 
-function App() {
+export default function App() {
+  const style = {
+    "--sidebar-width": "16rem",
+  };
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
+        <SidebarProvider style={style as React.CSSProperties}>
+          <div className="flex h-screen w-full">
+            <AppSidebar />
+            <div className="flex flex-col flex-1">
+              <header className="flex items-center justify-between px-6 py-4 border-b border-border bg-background h-16">
+                <SidebarTrigger data-testid="button-sidebar-toggle" />
+                <WalletConnector />
+              </header>
+              <main className="flex-1 overflow-hidden">
+                <Router />
+              </main>
+            </div>
+          </div>
+        </SidebarProvider>
         <Toaster />
-        <Router />
       </TooltipProvider>
     </QueryClientProvider>
   );
 }
-
-export default App;
