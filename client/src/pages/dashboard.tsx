@@ -2,10 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { getMockMeatBalance, getMockNFTs, getMockLiquidityPools, getMockFarmingPositions, formatTokenAmount } from "@/lib/web3-utils";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LineChart, Line, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
-import { TrendingUp, TrendingDown } from "lucide-react";
-
-const CHART_COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))"];
+import { TrendingUp } from "lucide-react";
 
 export default function Dashboard() {
   const meatData = getMockMeatBalance();
@@ -16,22 +13,6 @@ export default function Dashboard() {
   const totalNFTFloorValue = nfts.reduce((sum, nft) => sum + parseFloat(nft.floorValue), 0);
   const totalTaxCollected = pools.reduce((sum, pool) => sum + parseFloat(pool.taxCollected), 0);
   const totalStaked = farms.reduce((sum, farm) => sum + parseFloat(farm.stakedAmount), 0);
-
-  const volumeData = [
-    { time: "00:00", volume: 2400 },
-    { time: "04:00", volume: 3200 },
-    { time: "08:00", volume: 2800 },
-    { time: "12:00", volume: 3900 },
-    { time: "16:00", volume: 4300 },
-    { time: "20:00", volume: 3800 },
-  ];
-
-  const distributionData = [
-    { name: "Liquidity", value: 40 },
-    { name: "Staking", value: 35 },
-    { name: "Team", value: 15 },
-    { name: "Community", value: 10 },
-  ];
 
   return (
     <div className="flex-1 overflow-auto p-6 md:p-8">
@@ -89,91 +70,82 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        {/* Charts Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Volume Chart */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">24h Volume</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={volumeData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="time" stroke="hsl(var(--muted-foreground))" style={{ fontSize: "12px" }} />
-                  <YAxis stroke="hsl(var(--muted-foreground))" style={{ fontSize: "12px" }} />
-                  <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }} />
-                  <Bar dataKey="volume" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-
-          {/* Token Distribution */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Token Distribution</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie data={distributionData} cx="50%" cy="50%" labelLine={false} label={({ name, value }) => `${name} ${value}%`} outerRadius={80} fill="#8884d8" dataKey="value">
-                    {distributionData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Active Positions */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* NFT Floor Value */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">NFT Floor Value</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {nfts.slice(0, 3).map((nft) => (
-                  <div key={nft.tokenId} className="flex items-center justify-between p-3 bg-muted rounded-lg">
-                    <div>
-                      <div className="font-semibold">NFT #{nft.tokenId}</div>
-                      <div className="text-sm text-muted-foreground font-mono">{formatTokenAmount(nft.meatMinted, 18, 0)} MEAT</div>
-                    </div>
-                    <Badge variant="outline">${formatTokenAmount(nft.floorValue, 18, 2)}</Badge>
+        {/* NFT Floor Value */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">NFT Floor Value</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {nfts.map((nft) => (
+                <div key={nft.tokenId} className="flex items-center justify-between p-3 bg-muted rounded-lg">
+                  <div>
+                    <div className="font-semibold">NFT #{nft.tokenId}</div>
+                    <div className="text-sm text-muted-foreground font-mono">{formatTokenAmount(nft.meatMinted, 18, 0)} MEAT</div>
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+                  <Badge variant="outline">${formatTokenAmount(nft.floorValue, 18, 2)}</Badge>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
 
-          {/* Active Farms */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Active Farms</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {farms.map((farm) => (
-                  <div key={farm.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
+        {/* Active Farms */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Active Farms</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {farms.map((farm) => (
+                <div key={farm.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
+                  <div>
+                    <div className="font-semibold">{farm.apy}% APY</div>
+                    <div className="text-sm text-muted-foreground font-mono">{formatTokenAmount(farm.stakedAmount, 18, 0)} staked</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-green-600 text-sm font-semibold">+{formatTokenAmount(farm.harvestedRewards, 18, 2)}</div>
+                    <div className="text-xs text-muted-foreground">rewards</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Liquidity Pools */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Active Liquidity Pools</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {pools.map((pool) => (
+                <div key={pool.address} className="p-4 bg-muted rounded-lg">
+                  <div className="font-semibold mb-2">{pool.token0}/{pool.token1}</div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                     <div>
-                      <div className="font-semibold">{farm.apy}% APY</div>
-                      <div className="text-sm text-muted-foreground font-mono">{formatTokenAmount(farm.stakedAmount, 18, 0)} staked</div>
+                      <div className="text-xs text-muted-foreground">Reserve {pool.token0}</div>
+                      <div className="font-mono text-xs">{formatTokenAmount(pool.reserve0, 18, 0)}</div>
                     </div>
-                    <div className="text-right">
-                      <div className="text-green-600 text-sm font-semibold">+{formatTokenAmount(farm.harvestedRewards, 18, 2)}</div>
-                      <div className="text-xs text-muted-foreground">rewards</div>
+                    <div>
+                      <div className="text-xs text-muted-foreground">Reserve {pool.token1}</div>
+                      <div className="font-mono text-xs">{formatTokenAmount(pool.reserve1, 18, 2)}</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-muted-foreground">Liquidity</div>
+                      <div className="font-mono text-xs text-green-600">{formatTokenAmount(pool.liquidity, 18, 2)}</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-muted-foreground">Tax Share</div>
+                      <div className="font-mono text-xs">{formatTokenAmount(pool.taxCollected, 18, 0)}</div>
                     </div>
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
