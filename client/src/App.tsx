@@ -1,12 +1,8 @@
-import { Switch, Route } from "wouter";
-import { queryClient } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
+
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/app-sidebar";
-import { WalletConnector } from "@/components/wallet-connector";
-import NotFound from "@/pages/not-found";
+import { Route, Switch } from "wouter";
 import Dashboard from "@/pages/dashboard";
 import TokenManager from "@/pages/token";
 import NFTGallery from "@/pages/nfts";
@@ -16,6 +12,16 @@ import CrossChainBridge from "@/pages/bridge";
 import FarmingDashboard from "@/pages/farming";
 import AdminPanel from "@/pages/admin";
 import Documentation from "@/pages/docs";
+import NotFound from "@/pages/not-found";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/sidebar";
+import { WalletConnector } from "@/components/wallet-connector";
+import { WagmiProvider } from 'wagmi';
+import { RainbowKitProvider } from '@rainbow-me/rainbowkit';
+import { config } from './lib/wagmi-config';
+import '@rainbow-me/rainbowkit/styles.css';
+
+const queryClient = new QueryClient();
 
 function Router() {
   return (
@@ -40,24 +46,28 @@ export default function App() {
   };
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <SidebarProvider style={style as React.CSSProperties}>
-          <div className="flex h-screen w-full">
-            <AppSidebar />
-            <div className="flex flex-col flex-1">
-              <header className="flex items-center justify-between px-6 py-4 border-b border-border bg-background h-16">
-                <SidebarTrigger data-testid="button-sidebar-toggle" />
-                <WalletConnector />
-              </header>
-              <main className="flex-1 overflow-hidden">
-                <Router />
-              </main>
-            </div>
-          </div>
-        </SidebarProvider>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <WagmiProvider config={config}>
+      <QueryClientProvider client={queryClient}>
+        <RainbowKitProvider>
+          <TooltipProvider>
+            <SidebarProvider style={style as React.CSSProperties}>
+              <div className="flex h-screen w-full">
+                <AppSidebar />
+                <div className="flex flex-col flex-1">
+                  <header className="flex items-center justify-between px-6 py-4 border-b border-border bg-background h-16">
+                    <SidebarTrigger data-testid="button-sidebar-toggle" />
+                    <WalletConnector />
+                  </header>
+                  <main className="flex-1 overflow-hidden">
+                    <Router />
+                  </main>
+                </div>
+              </div>
+            </SidebarProvider>
+            <Toaster />
+          </TooltipProvider>
+        </RainbowKitProvider>
+      </QueryClientProvider>
+    </WagmiProvider>
   );
 }

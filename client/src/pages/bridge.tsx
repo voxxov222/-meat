@@ -7,6 +7,8 @@ import { ArrowRightLeft, CheckCircle2, Clock, AlertCircle, Plus } from "lucide-r
 import { useState } from "react";
 
 const SUPPORTED_CHAINS = [
+  { id: 14, name: "Flare", logo: "🟠" },
+  { id: 114, name: "Flare Testnet", logo: "🟡" },
   { id: 1, name: "Ethereum", logo: "🔷" },
   { id: 137, name: "Polygon", logo: "🟣" },
   { id: 42161, name: "Arbitrum", logo: "🔴" },
@@ -15,8 +17,8 @@ const SUPPORTED_CHAINS = [
 
 export default function CrossChainBridge() {
   const bridges = getMockCrossChainBridges();
-  const [sourceChain, setSourceChain] = useState(1);
-  const [destChain, setDestChain] = useState(137);
+  const [sourceChain, setSourceChain] = useState(14);
+  const [destChain, setDestChain] = useState(1);
   const [amount, setAmount] = useState("");
 
   const getStatusIcon = (status: string) => {

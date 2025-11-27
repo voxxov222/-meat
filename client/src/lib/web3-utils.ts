@@ -1,7 +1,13 @@
 import type { MeatToken, NFT, LiquidityPool, Transaction, FarmingPosition, CrossChainBridge } from "@shared/schema";
+import { useAccount } from 'wagmi';
 
 // Mock Web3 data utilities for development
 const MOCK_WALLET = "0x742d35Cc6634C0532925a3b844Bc91e7b1d3C2b4";
+
+export function useWalletAddress() {
+  const { address } = useAccount();
+  return address || MOCK_WALLET;
+}
 
 export const getMockMeatBalance = (): MeatToken => ({
   address: "0x1234567890123456789012345678901234567890",
@@ -152,6 +158,8 @@ export const getChainName = (chainId: number): string => {
     42161: "Arbitrum",
     10: "Optimism",
     43114: "Avalanche",
+    14: "Flare",
+    114: "Flare Testnet",
   };
   return chains[chainId] || "Unknown";
 };
@@ -163,6 +171,8 @@ export const getChainColor = (chainId: number): string => {
     42161: "bg-red-500",
     10: "bg-red-600",
     43114: "bg-red-700",
+    14: "bg-orange-500",
+    114: "bg-orange-400",
   };
   return colors[chainId] || "bg-gray-500";
 };
