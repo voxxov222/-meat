@@ -1,4 +1,3 @@
-
 import { getDefaultConfig } from '@rainbow-me/rainbowkit';
 import { http } from 'wagmi';
 import { defineChain } from 'viem';
@@ -51,7 +50,7 @@ export const flareTestnet = defineChain({
 
 export const config = getDefaultConfig({
   appName: 'Meme Eater',
-  projectId: 'YOUR_PROJECT_ID', // Get from https://cloud.walletconnect.com
+  projectId: process.env.WALLETCONNECT_PROJECT_ID || 'YOUR_PROJECT_ID', // Get from https://cloud.walletconnect.com
   chains: [flare, flareTestnet],
   transports: {
     [flare.id]: http(),
